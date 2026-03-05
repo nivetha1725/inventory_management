@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Inventory and Billing System</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h2 { margin-top: 30px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+    th, td { border: 1px solid #aaa; padding: 8px; text-align: left; }
+    input, button { padding: 5px; margin: 3px; }
+    .section { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+  <h1>Inventory & Billing System</h1>
+
+  <!-- Inventory Section -->
+  <div class="section">
+    <h2>Inventory</h2>
+    <input type="text" id="pName" placeholder="Product Name">
+    <input type="text" id="pSku" placeholder="SKU">
+    <input type="number" id="pPrice" placeholder="Price">
+    <input type="number" id="pQty" placeholder="Quantity">
+    <button onclick="addProduct()">Add Product</button>
+
+    <table id="inventoryTable">
+      <thead>
+        <tr><th>SKU</th><th>Name</th><th>Price</th><th>Qty</th><th>Action</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Billing Section -->
+  <div class="section">
+    <h2>Billing</h2>
+    <input type="text" id="searchSku" placeholder="Enter SKU to add">
+    <button onclick="addToBill()">Add to Bill</button>
+
+    <table id="billTable">
+      <thead>
+        <tr><th>SKU</th><th>Name</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <h3>Total Amount: ₹<span id="grandTotal">0</span></h3>
+  </div>
+
+  <script>
+    const inventory = [];
+    const bill = [];
+
+    function addProduct() {
+      const name = document.getElementById("pName").value;
+      const sku = document.getElementById("pSku").value;
+      const price = parseFloat(document.getElementById("pPrice").value);
+      const qty = parseInt(document.getElementById("pQty").value);
+
+      if (name && sku && price && qty) {
+        inventory.push({ name, sku, price, qty });
+        renderInventory();
+      }
+    }
+
+    function renderInventory() {
+      const tbody = document.querySelector("#inventoryTable tbody");
+      tbody.innerHTML = "";
+      inventory.forEach((p, i) => {
+        tbody.innerHTML += `<tr>
+          <td>${p.sku}</td>
+          <td>${p.name}</td>
+          <td>${p.price}</td>
+          <td>${p.qty}</td>
+          <td><button onclick="deleteProduct(${i})">Delete</button></td>
+        </tr>`;
+      });
+    }
+
+    function deleteProduct(index) {
+      inventory.splice(index, 1);
+      renderInventory();
+    }
+
+    function addToBill() {
+      const sku = document.getElementById("searchSku").value;
+      const prod = inventory.find(p => p.sku === sku);
+      if (prod) {
+        bill.push({ ...prod, qty: 1 });
+        renderBill();
+      } else {
+        alert("Product not found");
+      }
+    }
+
+    function renderBill() {
+      const tbody = document.querySelector("#billTable tbody");
+      tbody.innerHTML = "";
+      let total = 0;
+      bill.forEach(item => {
+        const lineTotal = item.price * item.qty;
+        total += lineTotal;
+        tbody.innerHTML += `<tr>
+          <td>${item.sku}</td>
+          <td>${item.name}</td>
+          <td>${item.qty}</td>
+          <td>${item.price}</td>
+          <td>${lineTotal}</td>
+        </tr>`;
+      });
+      document.getElementById("grandTotal").textContent = total;
+    }
+  </script>
+
+</body>
+</html>
